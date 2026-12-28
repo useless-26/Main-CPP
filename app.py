@@ -1124,7 +1124,7 @@ def _JXE_br_prefix(region="BD") -> str:
     return "0515"
 
 
-def JXE_create_team(key: bytes, iv: bytes, game_version="1.132.21", region="BD") -> bytes:
+def JXE_create_team(key: bytes, iv: bytes, game_version="1.135.3", region="BD") -> bytes:
     """Create a BR Ranked squad room."""
     reg = str(region or "BD").upper()
     fields = {
@@ -1141,7 +1141,7 @@ def JXE_create_team(key: bytes, iv: bytes, game_version="1.132.21", region="BD")
                 3: bytes.fromhex(_BRR_14_3),
                 4: "vYY]", 6: 12,
                 7: bytes.fromhex(_BRR_14_7),
-                8: str(game_version or "1.132.21"), 9: 6, 10: 1,
+                8: str(game_version or "1.135.3"), 9: 6, 10: 1,
                 11: b"\x03" + _BRR_14_11.encode(),
             },
             19: 329, 21: bytes.fromhex("374f521955"),
@@ -1152,7 +1152,7 @@ def JXE_create_team(key: bytes, iv: bytes, game_version="1.132.21", region="BD")
     return create_packet(create_proto(fields).hex(), _JXE_br_prefix(reg), key, iv)
 
 
-def JXE_join_match(account_id: int, group_id: str, key: bytes, iv: bytes, region="BD", game_version="1.132.21") -> bytes:
+def JXE_join_match(account_id: int, group_id: str, key: bytes, iv: bytes, region="BD", game_version="1.135.3") -> bytes:
     """BR Ranked - join match room packet."""
     reg = str(region or "BD").upper()
     fields = {
@@ -1281,7 +1281,7 @@ async def join_clan(jwt_token: str, clan_id: str, region: str = "BD", server_url
             "Authorization": f"Bearer {jwt_token}",
             "X-Unity-Version": "2018.4.12f1",
             "X-GA": "v1 1",
-            "ReleaseVersion": "OB55",
+            "ReleaseVersion": "OB56",
             "Content-Type": "application/octet-stream",
             "User-Agent": "Dalvik/2.1.0 (Linux; U; Android 11; SM-A305F)",
             "Host": base_url.replace("https://", "").replace("http://", "").split("/")[0],
@@ -1384,7 +1384,7 @@ async def build_hello_packet(text: str, key: bytes, match_code: Any) -> str:
 
 async def build_match_startup_packets(token: str, udp_key: str, match_code: Any, account_id: Any,
                                       block_val: Any, server_ip="", region="BD",
-                                      client_version="1.132.21", access_token="") -> Tuple[str, str]:
+                                      client_version="1.135.3", access_token="") -> Tuple[str, str]:
     token = token.strip()
     key_bytes = bytes.fromhex(udp_key)
     code_digits = [int(ch) for ch in str(match_code).strip() if ch.isdigit()] or [3, 0, 1, 4, 2]
@@ -1404,7 +1404,7 @@ async def build_match_startup_packets(token: str, udp_key: str, match_code: Any,
     mid = bytes.fromhex("0000000001000102030101") + await has_ssan_zig(len(reg)) + reg.encode()
     mid += bytes.fromhex("0001030001000004")
     mid += await has_ssan_zig(len(client_version)) + client_version.encode()
-    mid += await has_ssan_zig(len("2019121229")) + b"2019121229"
+    mid += await has_ssan_zig(len("2019121489")) + b"2019121489"
     mid += csoversea_block
     clean_ip = server_ip.split(":")[0] if server_ip else "0.0.0.0"
     mid += await has_ssan_zig(len(clean_ip)) + clean_ip.encode()
@@ -1554,20 +1554,20 @@ async def _get_version_config_cached() -> Tuple[str, str, str]:
         cli = _get_app_http_client()
         r = await cli.get(
             "https://version.ggwhitehawk.com/live/ver.php"
-            "?version=1.132.21&lang=hi&device=android&channel=android"
+            "?version=1.135.3&lang=hi&device=android&channel=android"
             "&appstore=googleplay&region=BD&whitelist_version=1.3.0&whitelist_sp_version=1.0.0"
         )
         if r.status_code == 200:
                 d = r.json()
-                rel = d.get("latest_release_version") or "OB55"
-                cv = d.get("remote_version") or "1.132.21"
+                rel = d.get("latest_release_version") or "OB56"
+                cv = d.get("remote_version") or "1.135.3"
                 su = d.get("server_url") or "https://loginbp.ppmainecoonghj.com/"
                 _VER_CACHE = (rel, cv, su)
                 _VER_CACHE_TIME = time.time()
                 return _VER_CACHE
     except Exception:
         pass
-    return ("OB55", "1.132.21", "https://loginbp.ppmainecoonghj.com/")
+    return ("OB56", "1.135.3", "https://loginbp.ppmainecoonghj.com/")
 
 
 def _extract_raw_key_iv(resp_bytes: bytes, offset: int = 0) -> Tuple[bytes, bytes]:
@@ -2152,7 +2152,7 @@ async def run_account_worker(account_data: dict, auth_uid: str, region_override:
                             block_val=block_val,
                             server_ip=server_ip_port,
                             region=region,
-                            client_version="1.132.21",
+                            client_version="1.135.3",
                         )
 
                         match_index = await _inc_match(uid_str)
@@ -2167,7 +2167,7 @@ async def run_account_worker(account_data: dict, auth_uid: str, region_override:
                             match_code=match_code,
                             account_id=account_id,
                             player_region=region,
-                            client_version="1.132.21",
+                            client_version="1.135.3",
                             key=key,
                             iv=iv,
                             match_index=match_index,
@@ -2226,7 +2226,10 @@ async def account_loop_guest(uid: str, password: str, region_override: Optional[
 
 
 # ==================== FOUR-ACCOUNT SQUAD CREATION ====================
-async def create_four_accounts(region: str, clan_id: str, count: int = 4, password_prefix: str = "FTC", owner_username: Optional[str] = None):
+# ==================== FIXED: FOUR-ACCOUNT SQUAD CREATION (SERIALIZED) ====================
+async def create_four_accounts(region: str, clan_id: str, count: int = 4,
+                               password_prefix: str = "FTC",
+                               owner_username: Optional[str] = None):
     bot_state.creating = True
     bot_state.create_progress = []
     bot_state.create_meta = {
@@ -2262,17 +2265,44 @@ async def create_four_accounts(region: str, clan_id: str, count: int = 4, passwo
         bot_state.create_meta["stage_text"] = f"Generating accounts · 0 of {count}"
         loop = asyncio.get_running_loop()
 
-        # Generate accounts via AccountGenerator in executor (Active mode: Level 2, 48 EXP)
-        accounts = await loop.run_in_executor(
-            None,
-            lambda: AccountGenerator.generate_batch(
-                count=count,
-                region=region,
-                prefix="FTC",
-                active_mode=True,
-                callback=_prog
-            )
-        )
+        # ---- FIX: SERIALIZED generation (was: parallel generate_batch) ----
+        # Garena rate-limits per IP. Doing 4 parallel always triggers 429.
+        # Now: 1 account at a time, with 8-14s gap between accounts.
+        accounts = []
+        for i in range(count):
+            _prog(f"[{i+1}/{count}] Generating guest credentials (FTC_)...")
+            bot_state.create_meta["stage_text"] = f"Generating account {i+1} of {count}"
+            bot_state.create_meta["done"] = i
+
+            acc = None
+            for attempt in range(3):
+                acc = await loop.run_in_executor(
+                    None,
+                    lambda: AccountGenerator.create_one(
+                        region=region,
+                        prefix="FTC",
+                        active_mode=True,
+                        callback=_prog,
+                    )
+                )
+                if acc:
+                    break
+                _prog(f"[{i+1}/{count}] Attempt {attempt+1}/3 failed — waiting before retry...")
+                await asyncio.sleep(15 + attempt * 10)
+
+            if not acc:
+                _prog(f"[{i+1}/{count}] FAILED after 3 attempts — skipping")
+                continue
+
+            accounts.append(acc)
+            bot_state.create_meta["done"] = i + 1
+            _prog(f"[{i+1}/{count}] OK — UID {acc.get('uid')} | {acc.get('name')} | Status: {acc.get('status')}")
+
+            # Gap between accounts — Garena needs this
+            if i < count - 1:
+                gap = 8 + random.uniform(2, 6)
+                _prog(f"[PACING] Waiting {gap:.0f}s before next account...")
+                await asyncio.sleep(gap)
 
         if not accounts:
             _prog("[ERR] Account generation failed. Please try again.")
@@ -2284,8 +2314,6 @@ async def create_four_accounts(region: str, clan_id: str, count: int = 4, passwo
         bot_state.create_meta["stage_text"] = f"Preparing group for clan {clan_id}..."
 
         # Reserve a fresh, globally unique preview pair for every player.
-        # The cursor is persisted, so a later squad (or app restart) continues
-        # from the next unused IDs rather than starting over.
         assigned_avatars, assigned_banners = _reserve_cosmetic_ids(len(accounts))
         if len(assigned_avatars) < len(accounts) or len(assigned_banners) < len(accounts):
             bot_state.log(
@@ -2300,7 +2328,6 @@ async def create_four_accounts(region: str, clan_id: str, count: int = 4, passwo
                 "password": str(a["password"]),
                 "account_id": str(a.get("account_id", "")),
                 "nickname": str(a.get("name", "")),
-                # Stable, distinct cosmetic pair for each bot in this team.
                 "avatar_id": assigned_avatars[_bot_index] if _bot_index < len(assigned_avatars) else "",
                 "banner_id": assigned_banners[_bot_index] if _bot_index < len(assigned_banners) else "",
                 "jwt_token": str(a.get("jwt_token") or a.get("token") or ""),
@@ -2355,8 +2382,8 @@ async def create_four_accounts(region: str, clan_id: str, count: int = 4, passwo
                 "auth_type": "guest",
                 "auth_uid": uid_s,
                 "auth_password": str(a["password"]),
-                "release_version": "OB55",
-                "client_version": "1.132.21",
+                "release_version": "OB56",
+                "client_version": "1.135.3",
                 "aes_ak": ak_val,
                 "iv_i": iv_val,
                 "server_time": st_val,
@@ -2405,7 +2432,6 @@ async def create_four_accounts(region: str, clan_id: str, count: int = 4, passwo
         bot_state.creating = False
         bot_state.create_meta["active"] = False
 
-
 # ==================== WEB HANDLERS & ROUTING ====================
 async def redirect_dashboard(request):
     raise aiohttp.web.HTTPFound("/dashboard")
@@ -2444,7 +2470,7 @@ async def serve_admin(request):
 
 
 async def api_ping(request):
-    return aiohttp.web.json_response({"pong": True, "app": "FTC BR RANK GLORY", "version": "OB55"})
+    return aiohttp.web.json_response({"pong": True, "app": "FTC BR RANK GLORY", "version": "OB56"})
 
 
 def _resolve_weekly_baseline(ch: dict, cur_t: int, cur_w: int) -> int:
@@ -3474,7 +3500,7 @@ async def fetch_clan_info_live(clan_id: str, region: str = "BD", force: bool = F
                         "Content-Type": "application/x-www-form-urlencoded",
                         "X-GA": "v1 1",
                         "X-GA-SV": str(srv_t if srv_t > 0 else int(now)),
-                        "ReleaseVersion": "OB55",
+                        "ReleaseVersion": "OB56",
                         "X-Unity-Version": "2018.4.12f1",
                         "Host": base_url.replace("https://", "").replace("http://", "").split("/")[0],
                     }
@@ -4128,8 +4154,8 @@ async def main():
                         "auth_type": "guest",
                         "auth_uid": uid,
                         "auth_password": pwd,
-                        "release_version": "OB55",
-                        "client_version": "1.132.21",
+                        "release_version": "OB56",
+                        "client_version": "1.135.3",
                         "aes_ak": ak_val,
                         "iv_i": iv_val,
                         "server_time": st_val,
